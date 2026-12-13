@@ -1,0 +1,10 @@
+name: civic_ai_server
+description: ADC-backed Vertex AI proxy for Civic AI.
+publish_to: none
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  googleapis_auth: ^2.0.0
+  http: ^1.5.0
