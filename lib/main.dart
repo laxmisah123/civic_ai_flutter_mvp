@@ -1,12 +1,12 @@
 import 'dart:convert';
 
 import 'package:civic_ai/ai_service.dart';
+import 'package:civic_ai/app_storage.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const brand = Color(0xFF176B55);
@@ -97,8 +97,7 @@ class CitizenProfileStore {
   static const _key = 'civic_citizen_profile_v1';
 
   static Future<CitizenProfile?> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key);
+    final raw = await AppStorage.read(_key);
     if (raw == null) return null;
     return CitizenProfile.fromJson(
       jsonDecode(raw) as Map<String, dynamic>,
@@ -106,8 +105,7 @@ class CitizenProfileStore {
   }
 
   static Future<void> save(CitizenProfile profile) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, jsonEncode(profile.toJson()));
+    await AppStorage.write(_key, jsonEncode(profile.toJson()));
   }
 
   static Future<bool> authenticate(String identityNumber, String pin) async {
@@ -118,8 +116,7 @@ class CitizenProfileStore {
   }
 
   static Future<void> delete() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_key);
+    await AppStorage.delete(_key);
   }
 }
 
@@ -616,8 +613,7 @@ class ReportStore {
   static const databaseKey = _key;
 
   static Future<List<CivicReport>> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key);
+    final raw = await AppStorage.read(_key);
     if (raw == null) return [];
     return (jsonDecode(raw) as List)
         .map((e) => CivicReport.fromJson(e as Map<String, dynamic>))
@@ -628,8 +624,7 @@ class ReportStore {
   static Future<void> save(CivicReport report) async {
     final reports = await load();
     reports.insert(0, report);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
+    await AppStorage.write(
       _key,
       jsonEncode(reports.map((e) => e.toJson()).toList()),
     );
@@ -638,16 +633,14 @@ class ReportStore {
   static Future<void> delete(String id) async {
     final reports = await load();
     reports.removeWhere((report) => report.id == id);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
+    await AppStorage.write(
       _key,
       jsonEncode(reports.map((report) => report.toJson()).toList()),
     );
   }
 
   static Future<void> clear() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_key);
+    await AppStorage.delete(_key);
   }
 }
 
