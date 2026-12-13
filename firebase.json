@@ -14,7 +14,7 @@
     ],
     "headers": [
       {
-        "source": "**/*.@(js|wasm)",
+        "source": "**/*.wasm",
         "headers": [
           {
             "key": "Cache-Control",
@@ -23,7 +23,7 @@
         ]
       },
       {
-        "source": "**/*.@(html|json)",
+        "source": "**/*.@(html|json|js)",
         "headers": [
           {
             "key": "Cache-Control",
